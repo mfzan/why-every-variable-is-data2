@@ -14,11 +14,26 @@ LINE = (
 )
 
 
+OUTPUT_PATH = "/output/entry.txt"
+
+
+def validate_line(line: str) -> str:
+    """Guard the one-liner contract: exactly one non-empty line, no
+    embedded newline. The line text itself is never altered."""
+    text = line.strip()
+    if not text:
+        raise ValueError("entry line must not be empty")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be exactly one line")
+    return text
+
+
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    os.chmod("/output/entry.txt", 0o644)
+    line = validate_line(LINE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(line)
+    os.chmod(OUTPUT_PATH, 0o644)
 
 
 if __name__ == "__main__":
